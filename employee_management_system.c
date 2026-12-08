@@ -22,6 +22,8 @@ struct Employee
 struct Employee emp[MAX];
 int count = 0;
 
+void loadData();
+void saveData();
 void addEmployee();
 void viewEmployees();
 void generatePayslip();
@@ -30,6 +32,7 @@ int main()
 {
     int choice;
 
+    loadData();
     do
     {
         printf("\n===== EMPLOYEE PAYROLL SYSTEM =====\n");
@@ -63,6 +66,42 @@ int main()
     return 0;
 }
 
+void loadData()
+{
+    FILE *fp;
+
+    fp = fopen("employees.txt", "r");
+    if (fp == NULL)
+    {
+        return;
+    }
+
+    while (count < MAX && fscanf(fp, "%d,%49[^,],%f", &emp[count].id, emp[count].name, &emp[count].basic) == 3)
+    {
+        count++;
+    }
+    fclose(fp);
+}
+
+void saveData()
+{
+    FILE *fp;
+    int i;
+
+    fp = fopen("employees.txt", "w");
+    if (fp == NULL)
+    {
+        printf("Error: could not save the data.\n");
+        return;
+    }
+
+    for (i = 0; i < count; i++)
+    {
+        fprintf(fp, "%d,%s,%.2f\n", emp[i].id, emp[i].name, emp[i].basic);
+    }
+    fclose(fp);
+}
+
 void addEmployee()
 {
     int i;
@@ -93,6 +132,7 @@ void addEmployee()
     scanf("%f", &emp[count].basic);
 
     count++;
+    saveData();
     printf("Employee added.\n");
 }
 
@@ -116,9 +156,7 @@ void viewEmployees()
 
 void generatePayslip()
 {
-    int i;
-    int id;
-    int found = 0;
+    int i, id, found = 0;
     float hra, da, gross, pf, tax, net;
 
     printf("Enter employee ID: ");
